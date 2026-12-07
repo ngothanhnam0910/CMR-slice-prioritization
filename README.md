@@ -106,4 +106,4 @@ The analysis scripts were checked after packaging: configured with the original 
 
 ## Licence
 
-TODO: choose a licence before release.
+Apache License 2.0 (see `LICENSE`), the licence of nnU-Net and MedNeXt on which the training code builds. `nnunet_extensions/mednext/experiment_planner_v21_isotropic1mm.py` is an unmodified copy from MedNeXt and keeps its original copyright header. The datasets are not covered by this licence; their own terms of use apply.
