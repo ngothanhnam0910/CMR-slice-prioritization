@@ -1,0 +1,13 @@
+# Versions used for all results (Python 3.9.25, CUDA 12.8, one NVIDIA GPU)
+nnunet==1.7.0            # nnU-Net v1, installed from source; copy nnunet_extensions/ into it (see README)
+batchgenerators==0.25.5
+torch==2.8.0
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.3.3
+SimpleITK==2.5.6
+nibabel==5.3.3
+scikit-image==0.24.0
+scikit-learn==1.6.1
+matplotlib==3.9.4
+mlflow==3.1.4            # only for training logs (trainer classes); not needed for the analysis
