@@ -8,11 +8,11 @@ No images, labels, predictions or model weights are included. All three datasets
 
 | Folder | Content |
 |---|---|
-| `scripts/` | Data conversion, the review score and baselines (`review_budget24.py`, `review_budget7.py`, `sander_e47.py`), evaluation and statistics (`e52_summary.py` ... `e70.py`), figures, and the two drivers `run_e69.sh` (training on the official splits) and `run_e69_eval.sh` (evaluation). |
+| `scripts/` | Data conversion, the review score and baselines (`review_budget24.py`, `review_budget7.py`, `sander_e47.py`), evaluation and statistics (`e52_summary.py` ... `e77.py`), figures (`fig_cases_e75.py`, `plot_embc_budget.py`), and the two drivers `run_e69.sh` (training on the official splits) and `run_e69_eval.sh` (evaluation). |
 | `scripts/inference_as_run/` | The inference scripts used for the ACDC-trained models, kept as they were run (reference only; see *Predictions*). |
 | `segeval/` | Dice / HD95 (`metrics.py`) and image IO, used by `e62.py`. |
 | `nnunet_extensions/` | nnU-Net v1 trainer classes (250 epochs, per-slice Dice loss, repeat runs), the 0.75 mm 2D planner, and the MedNeXt trainer and 1 mm planner. |
-| `docs/PREREGISTRATION_LOG.md` | Registration (before running) and outcome of every experiment E18-E70, including criteria that were missed. |
+| `docs/PREREGISTRATION_LOG.md` | Registration (before running) and outcome of every experiment E18-E77, including criteria that were missed. |
 | `configure.py`, `paths.example.cfg` | Set the paths of your machine (below). |
 | `env.sh` | nnU-Net v1 environment variables. |
 | `requirements.txt` | Package versions used for all results. |
@@ -101,6 +101,14 @@ python scripts/e48_ruckli_dev.py; python scripts/e48_sander_dev.py   # tuning of
 | Review-induced increases | `e65.py` | `e65.txt` |
 | Vendor and diagnosis subgroups | `e67.py` | `e67.txt` |
 | EDV / ESV after review | `e62.py report`, `e59.py` | `e62.txt`, `e59.txt` |
+| Ablation table and separate sensitivity of rho_1, rho_2 | `e71.py` | `e71.txt`, `e71_rows.csv` |
+| EF-Omit versus basal-first by stratum (post hoc) | `e72.py` | `e72.txt`, `e72_rows.csv` |
+| Orders computed on the predicted slice range | `e73.py` | `e73.txt`, `e73_rows.csv` |
+| Share of evaluations with an omitted RV slice that each order reviews | `e74b_omit_hits.py` | printed |
+| Fig. 1, qualitative cases (`fig_cases75_ieee.pdf`, `fig_cases75_arxiv.pdf`; the earlier selection E74: `fig_cases.py`) | `fig_cases_e75.py` | `e75.txt`, figure in `@PAPER_DIR@/figures/` |
+| Three-run ensembles and disagreement (MI, STD) | `e76_build.py` (needs the predictions of the repeat runs), then `e76.py` | `e76.txt`, `e76_rows.csv` |
+| Adaptive stopping (Discussion) | `e77.py` | `e77.txt`, `e77_rows.csv` |
+| LV EF | `e59.py` with `RB24_CLS=3` (E60) | `e59.txt` |
 
 The analysis scripts were checked after packaging: configured with the original paths, every file matches the version that produced the paper apart from comments and docstrings, the absolute paths of `scripts/inference_as_run/run_test_oneshot.sh`, and the subject-information csv read by `mnms_convert.py` and `mnms2_prep.py`, which is now taken from the release folder (same content as the copy used originally); and `e59.py`, `e70.py` and `plot_embc_budget.py` run from the package reproduce the paper's tables and figure.
 

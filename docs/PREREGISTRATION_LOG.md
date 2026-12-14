@@ -1,6 +1,6 @@
-# Pre-registration log (review prioritisation experiments E18-E70)
+# Pre-registration log (review prioritisation experiments E18-E77)
 
-Extract of the project's running experiment log, edited only to remove internal project notes and local paths (criteria, numbers and outcomes are unchanged), from the entry where the work moved from failure detection to review prioritisation (E18, 2026-11-08) to the last experiment used in the paper (E70, 2026-11-30). Each entry was written before the experiment was run (registration: question, endpoint, criterion, expected outcome) and followed by its outcome, including criteria that were missed. Entries refer to output files in `qc/` (written to `@OUT_DIR@/qc/` by the scripts) and to earlier script versions (`review_budget2.py` ... `review_budget23.py`) that are superseded by `scripts/review_budget24.py` and are not part of this package. Target-trained results before E69 used a random patient split and were replaced by the official-split results of E69.
+Extract of the project's running experiment log, edited only to remove internal project notes and local paths (criteria, numbers and outcomes are unchanged), from the entry where the work moved from failure detection to review prioritisation (E18, 2026-11-08) to the last experiment used in the paper (E77, 2026-12-14). Each entry was written before the experiment was run (registration: question, endpoint, criterion, expected outcome) and followed by its outcome, including criteria that were missed. Entries refer to output files in `qc/` (written to `@OUT_DIR@/qc/` by the scripts) and to earlier script versions (`review_budget2.py` ... `review_budget23.py`) that are superseded by `scripts/review_budget24.py` and are not part of this package. Target-trained results before E69 used a random patient split and were replaced by the official-split results of E69.
 
 ---
 
@@ -804,3 +804,113 @@ Reported whatever they show; no Holm family is claimed as confirmatory (Holm ove
 ## Outcome 2026-11-30 -- E70 (scripts/e70.py -> qc/e70.txt), POST HOC
 (a) k = 1, ep_omit - basal_first: G1 -0.89 [-1.47,-0.36], G2 -0.21 [-0.50,+0.08], G3 -0.76 [-1.06,-0.46], G4 -0.61 [-1.10,-0.15], G5 -0.53 [-0.89,-0.18]; Holm over 5: significant in G1, G3, G4, G5 (4/5), G2 tied. Mean over groups -0.60 [-0.79,-0.43].
 (b) share > 5 points at k = 3, ep_omit - basal_first (pp): G1 -11.0 [-18.0,-4.5], G2 -3.2 [-5.8,-0.6], G3 -2.9 [-5.3,-0.4], G4 -3.7 [-9.6,+1.8], G5 +3.1 [-0.6,+6.9]; Holm over 5: only G1 significant (G2, G3 nominal). Mean over groups -3.5 [-5.6,-1.5].
+
+## E71 2026-12-13 -- component ablation table and SEPARATE sensitivity of rho_1 and rho_2. Registered BEFORE any number.
+Data: the E59 modes (official-split E69 version), G1-G5, every model, the same patient-model rows; k in {1, 3}; RV EF error; cluster bootstrap over group:subject (2000, seed 71).
+(a) Ablation (descriptive table for the paper; the component claims were registered in E45 / E57 and are not re-decided here): ue; ueo = max(ue, o) x thickness (omission term, no EF weight); ep = w x ue x thickness; W1(1.78) = ueo x constant ES:ED ratio 1.78 (ACDC pool, E50); ep_omit. Group means, mean over groups, and rule - ep_omit with CI per group.
+(b) rho sensitivity: ep_omit with modified constants, everything else unchanged: rho_1 x {0.5, 1.5} (rho_2 fixed); rho_2 x {0, 0.5, 1.5, 2} and rho_2 = rho_1 (rho_1 fixed); both x {0.5, 1.5}; no omission term (= ep). Also counted: candidates with n = 1 and n = 2 on the evaluated slices per group.
+Criterion per constant: "robust" if every variant of that constant alone changes the mean RV EF error at k = 3 by at most 0.10 points in every group; otherwise the variants and groups exceeding 0.10 are named. Reported whatever they show.
+Expectation: rho_2 variants change nothing (<= 0.02; very few n = 2 candidates); rho_1 x 1.5 within +-0.05; rho_1 x 0.5 worse by 0.2-0.5 in G2-G5 (as E41 on the earlier cells) -> rho_2 robust, rho_1 robust upward only.
+
+## E72 2026-12-13 -- POST HOC: WHEN and WHY does ep_omit beat basal_first? Registered BEFORE any number; descriptive, labelled post hoc; nothing refitted, rules unchanged.
+Data: the E59 rows (G1-G5, official split); per row d_k = ep_omit - basal_first RV EF error at k = 1 and 3 (negative = ep_omit better). Pooled over groups with cluster bootstrap over group:subject (2000, seed 72) and per group for the main factor.
+Factors, all computed from the prediction and the reference of each row (reference only for the explanatory factors, never to change a rule):
+ F1 location of the dominant error: slice with the largest |EF-weighted volume error| (w_phase x |pred - ref| area x thickness); its distance from the predicted basal end (as e59.basal_dist): basal (0-1 slices) vs mid / apical (>= 2). MAIN factor.
+ F2 omission: none / omitted slice(s) within 1 slice of the base / omitted slice(s) only further away.
+ F3 predicted RV EF (sets the ES:ED weight V_ED/V_ES): < 40, 40-60, > 60.
+ F4 RV EF error before review: < 2, 2-5, > 5.
+ F5 share of the error budget at the base: fraction of the total |EF-weighted error| on the 2 most basal slices of each phase (tertiles).
+Also: share of the 3 picks that are among the 2 most basal slices of a phase (ep_omit vs basal_first); overlap of the two pick sets; share of rows with d_3 < -0.5 / > +0.5.
+Expectation: basal_first is better when the dominant error is basal (F1 basal, d_3 > 0) and ep_omit when it is mid/apical (d_3 clearly < 0); omissions away from the base favour ep_omit strongly; the ep_omit advantage grows with F3 (larger ES weight) and with F4. No criterion; this explains the tie at k = 3 and is reported whatever it shows.
+
+## E73 2026-12-13 -- orders computed WITHOUT the reference slice range (deployment setting). Registered BEFORE any number; scores, constants, Ruckli logistic and Sander detectors frozen.
+Why: on M&Ms (G2-G5) every order was restricted to the slices carrying a reference label (keep = any reference label), which a deployed system would not know. G1 (ACDC) already uses the full stack and is unchanged.
+Design: per phase, the ORDER uses the predicted range keep_pred = slices where the prediction contains any structure (RV, MYO or LV). Everything an order uses is computed on keep_pred: slice items, predicted volumes and EF weights, omission candidates, basal end of basal_first, Ruckli features, Sander slice scores. The EVALUATION is unchanged: RV EF error against the reference on the reference-labelled range (as in Table II), i.e. the no-review error is identical to E59; a pick outside the labelled range changes nothing (a wasted review). Orders: conf_ne, R_logit, S_max, basal_first, ue, ep, ep_omit, random (20 draws, seed 73); k in {1, 3}; G2-G5 (26 -> 22 cells), all models. Cluster bootstrap over group:subject (2000, seed 73).
+Reported: mean RV EF error per group and rule; rule - same rule with the reference range (E59) ; ep_omit - each baseline with CI; share of picks outside the labelled range per rule.
+Criteria: (i) "main result holds in deployment" if ep_omit is better (CI below 0) than conf_ne, R_logit and S_max at k = 3 in all four groups G2-G5 (12/12) -- the E53 claim; (ii) ep_omit vs basal_first at k = 1 and k = 3 reported per group (post hoc comparator, no criterion).
+Expectation: (i) holds 12/12; basal_first wastes the most picks (ACDC-trained models predict basal slices that M&Ms leaves unlabelled) and gets worse by > 0.3 points in G2/G3, so ep_omit's margin over it grows; ep_omit itself changes by < 0.2 points.
+Secondary (descriptive): alternative evaluation on the union of ranges with the reference treated as empty outside its labelled slices (penalises predictions there; a pick there sets the slice to empty).
+
+## Outcome 2026-12-13 -- E71 (scripts/e71.py -> qc/e71.txt, e71_rows.csv; 7030 rows, reproduces E59 exactly)
+(a) Ablation, mean over groups (k = 3 / k = 1): ue 4.08 / 4.96; ueo (omission, no EF weight) 3.63 / 5.00; ep (EF weight, no omission) 3.60 / 4.69; W1 = ueo x fixed ES:ED 1.78 3.13 / 4.89; ep_omit 3.13 / 4.62. k = 3: ep_omit better than ue in 5/5 groups, than ueo in 3/5 (G4, G5 tied), than ep in 4/5 (G1 tied); W1 tied with ep_omit in 4/5 groups (G3 ep_omit better by 0.14). k = 1: ep_omit better than W1 in 4/5 groups (G5 tied), than ue in 3/5 (G5 ue lowest, -0.20 tied).
+(b) Candidates on evaluated slices: n = 2 is rare (G1 8, G2 139, G3 282, G4 1, G5 5 slices vs n = 1: 393 / 3758 / 8232 / 561 / 675). rho_2: every variant (x0, x0.5, x1.5, x2, = rho_1) within 0.02 in every group -> ROBUST (expectation right). rho_1: x1.5 within 0.06 (G3 -0.06); x0.5 worse by +0.25 (G2), +0.78 (G3), +0.73 (G4), +0.20 (G5), G1 +0.05 -> NOT robust downward, i.e. halving rho_1 loses most of the omission gain (no omission term: +0.48 mean). Expectation (robust upward only) -> right.
+Reading for the paper: rho_2 can be dropped from the discussion of fitted quantities (no effect); the method depends on one constant, rho_1 (386 development candidates), and errs safely high.
+
+## Outcome 2026-12-13 -- E72 POST HOC (scripts/e72.py -> qc/e72.txt, e72_rows.csv; 7030 rows, reproduces E59 exactly)
+Overall ep_omit - basal_first: k = 1 -0.60 [-0.80,-0.40], k = 3 -0.32 [-0.53,-0.13] (pooled rows). Picks among the 2 most basal slices: ep_omit 67%, basal_first 100%; mean overlap of the 3 picks 1.8.
+F1 (main): the dominant EF-weighted error is basal (<= 1 slice from the base) in 66% of rows; there both orders pick it (84% / 87%) and are tied at k = 3 (+0.12 [-0.11,+0.35]); in the 34% of rows where it is mid/apical basal_first never picks it (0%), ep_omit picks it in 35% and is better by -1.19 [-1.55,-0.85]. Per group (mid/apical): G1 -1.89, G2 -1.16, G3 -1.24, G4 -0.92, G5 -0.38 [-0.78,-0.02], all CIs below 0; basal rows: tied in G1-G4, G5 basal_first better +0.59 [+0.17,+1.06] (explains the G5 result).
+Omission: omitted slice away from the base -1.24 [-1.89,-0.60]; at the base -0.05 (tied); none -0.24 [-0.39,-0.08]. F1 x omission: mid/apical dominant error with an omission elsewhere -2.02.
+F4 error before review: > 5 points -0.64 [-1.05,-0.25] (k = 1 -1.64); 2-5 -0.14 (tied); < 2 +0.04 (tied; k = 1 basal_first better +0.56).
+F3 predicted RV EF: < 40 -0.69 [-1.32,-0.01], 40-60 -0.18 (tied), > 60 -0.33 (tied); k = 1: -1.06 / -0.23 / -0.98.
+F5 share of EF-weighted error on the 2 basal slices: low tertile -1.16 [-1.52,-0.83], mid -0.06, high +0.26 [-0.08,+0.59].
+Expectation check: basal dominant error favours basal_first -> only partly (tied, except G5); mid/apical favours ep_omit -> right, in all 5 groups; omissions away from the base -> right; advantage grows with ES weight (F3) -> wrong (largest at EF < 40, not monotone); grows with error before review (F4) -> right.
+Reading: basal_first is a good prior because two thirds of the dominant errors sit at the base; ep_omit matches it there and is clearly better on the third of patients whose main error lies away from the base. The factors use the reference and only explain the result; they cannot select an order in deployment.
+
+## Outcome 2026-12-13 -- E73 predicted slice range (scripts/e73.py -> qc/e73.txt, e73_rows.csv; 6830 rows G2-G5 after the 2 E59 exclusions (ED volume < 1 mL), reference-range setting reproduces E59 exactly)
+Mean RV EF error k = 3, predicted range (reference range), mean over G2-G5: ep_omit 3.41 (3.22), basal_first 4.33 (3.41), R_logit 4.37 (4.20), ue 4.37 (4.27), conf_ne 4.72 (4.59), S_max 4.85 (4.54), random 5.58 (5.52). Picks outside the labelled range at k = 3: basal_first 39.9%, S_max 26.5%, conf_ne 14.4%, R_logit 13.9%, ep_omit 12.9%, ue 9.0%.
+(i) ep_omit - conf_ne / R_logit / S_max at k = 3: CI below 0 in 12/12 (G5 smallest: -0.57, -0.43, -0.61) -> HOLDS (expectation right).
+(ii) ep_omit - basal_first: k = 3 G2 -1.34, G3 -1.54, G4 -0.62 [-1.18,-0.11], G5 -0.22 [-0.56,+0.10]; k = 1 better in 4/4 (G2 -0.46, G3 -0.70, G4 -1.06, G5 -0.60).
+Change pred - ref at k = 3: ep_omit +0.34 (G2), +0.27 (G3), +0.04 (G4), +0.10 (G5); basal_first +1.32, +1.48, +0.32 (tied), +0.55; R_logit +0.30, +0.33, +0.01, +0.02. Expectation (ep_omit < 0.2) -> wrong for the ACDC-trained groups G2/G3 (+0.3), right for G4/G5; basal_first degrading most -> right.
+Secondary (union of ranges, reference empty outside its labels; a pick there removes the predicted area): same ordering (k = 3 ep_omit 4.15 / 3.94 / 3.01 / 2.85 vs basal_first 5.60 / 5.50 / 3.64 / 3.03).
+Caveat for the paper: part of basal_first's loss reflects the M&Ms labelling protocol (basal slices the model predicts but the reference leaves unlabelled cannot change the reference EF); the union evaluation, where reviewing such a slice does change the error, gives the same ordering.
+
+## E74 2026-12-13 -- qualitative figure (4 cases) with FIXED selection rules. Registered BEFORE looking at any candidate case.
+Pool: G4 + G5 (official test sets), target-trained 2D nnU-Net (N2), 296 rows; numbers from e59 / e71 / e72 rows. Orders shown: basal_first, R_logit (Ruckli-style), ep_omit; EF error before and after k = 3.
+A "omitted RV": rows with an omitted RV slice that ep_omit picks; the row with the median of none - ep_omit_k3 (same rule as the current Fig. 1 / E64c).
+B "EF weighting": rows without an omitted slice where ep_k3 < ue_k3; median of ue_k3 - ep_k3.
+C "main error away from the base": rows whose dominant EF-weighted error is >= 2 slices from the base (E72 F1) and ep_omit_k3 < basal_first_k3; median of basal_first_k3 - ep_omit_k3.
+D "failure": rows where ep_omit_k3 > none + 1 (review raised the error by > 1 point); median of ep_omit_k3 - none.
+Ties on the median distance: lowest mode, then patient id. If a patient is already used, the next closest row is taken. Displayed slice: A the omitted slice picked by ep_omit; B the ep_omit pick that ue does not pick (largest reference area); C the dominant-error slice; D ep_omit's first pick. The caption states the pool size of every rule; the figure is illustrative and claims nothing beyond Table II.
+
+## Outcome 2026-12-13 -- E74 qualitative figure (scripts/fig_cases.py -> @PAPER_DIR@/figures/fig_cases.pdf, qc/e74.txt), rules as registered
+A omitted RV (pool 37): M&Ms-2 M2S274 (same case as the earlier Fig. 1): before 8.80; ep_omit 0.44, basal_first 0.44 (same picks; the omitted slice is basal), R_logit 9.43.
+B EF weighting (pool 105): M&Ms-1 B4S1Y2: before 10.85; ue 2.6, ep_omit 1.47, basal_first 1.47, R_logit 0.83 (Ruckli-style best in this case). Panel B also shows the ue picks (presentation only; selection unchanged).
+C main error mid/apical (pool 64): M&Ms-1 B3S2Z4: before 1.71; ep_omit 1.28, basal_first 2.29, R_logit 2.48.
+D failure, review raised the error by > 1 point (pool 34): M&Ms-1 B9G4U2: before 1.54; ep_omit 3.76 (three basal ES picks whose corrections push the EF the wrong way), basal_first 1.45, R_logit 2.13.
+Bars = EF-error reduction if that slice alone were corrected (uses the reference; explanatory only). Not cherry-picked: in A ep_omit only ties basal_first, in B Ruckli-style is better than ep_omit.
+
+## E75 2026-12-14 -- qualitative figure re-check: the figure should show cases IMPROVED by the method (missing RV, EF weighting); in E74 case A only ties basal_first and in case B Ruckli-style is better. New FIXED rules, registered BEFORE looking at any candidate; E74 stays documented. Illustrative only, claims nothing beyond the tables.
+Pool unchanged: G4 + G5, target-trained 2D nnU-Net (N2), 296 rows. "Improved" = ep_omit_k3 lower than BOTH basal_first_k3 and R_logit_k3 by >= 0.1 points; margin d = min(basal_first_k3, R_logit_k3) - ep_omit_k3.
+A "omitted RV": an omitted RV slice that ep_omit picks, and improved; median d.
+B "EF weighting": no omitted slice, ep_k3 < ue_k3, and improved; median d.
+C "main error away from the base": dominant EF-weighted error >= 2 slices from the base, and improved; median d.
+D "failure": unchanged from E74 (ep_omit_k3 > none + 1; median of ep_omit_k3 - none).
+Ties, used patients, displayed slice: as in E74. Reported with the figure: pool size of every rule AND the base rates over the 296 rows (share where ep_omit is improved over both / worse than both by >= 0.1), so that the selection is visible to the reader.
+Layouts: "ieee" (2 x 2, 7.16 in, two-column version) and "arxiv" (4 rows, 6.5 in, larger fonts); same cases.
+
+## Outcome 2026-12-14 -- E75 qualitative figure, "improved" rules (scripts/fig_cases_e75.py -> @PAPER_DIR@/figures/fig_cases75_{ieee,arxiv}.pdf, qc/e75.txt), rules as registered
+Base rates over the 296 rows: ep_omit better than BOTH basal_first and R_logit by >= 0.1 in 71 (24.0%); worse than both by >= 0.1 in 49 (16.6%). Both numbers go into the caption.
+A omitted RV (pool 10): M&Ms-1 J9L4S2: before 2.63; ep_omit 1.14, basal_first 2.21, R_logit 4.35. An ED and an ES omission offset each other (first-order contributions -16.3 / +15.8); ep_omit reviews both.
+B EF weighting (pool 28): M&Ms-1 B9H8N8: before 4.48; ep_omit 3.69, basal_first 4.38, R_logit 4.54, ue 4.48.
+C main error mid/apical (pool 36): M&Ms-1 A6B7Y4: before 4.13; ep_omit 1.76, basal_first 4.13, R_logit 2.39.
+D failure (pool 34): unchanged, B9G4U2 (ep_omit 3.76 vs before 1.54).
+Presentation change vs E74 (selection unaffected): bars now show each slice's signed first-order contribution to (predicted - reference) RV EF, dEF/dV_phase x (predicted - reference slice volume), instead of "error reduction if that slice alone were corrected", which was misleading when two errors offset each other (case A: each single correction raises the error). Check of the approximation: sum of contributions vs |EF error| A -3.06/2.63, B +4.57/4.48, C -4.17/4.13, D +1.51/1.54. Uses the reference; explanatory only.
+
+## E76 2026-12-14 -- ensemble uncertainty (whether uncertainty sees omitted slices depends on the estimator). Registered BEFORE any number; nothing refitted (rho, Ruckli logistic frozen).
+Ensembles of the three existing training runs, mean softmax (each member pasted back to the full image before averaging): G2 m1 S1+S2+S3; G3 m2A and m2B A/B_S1+S2+S3 (both orientations pooled as in E59); G4 e52m1 N2+rep2+rep3; G5 e52m2 N2+rep2+rep3. G1 has a single run -> excluded. Sander-style not available on the ensemble (detector inputs are per-model) -> excluded.
+Orders on the ensemble (prediction = argmax of the mean softmax): conf_ne, ue (u_s of the mean softmax), R_logit (frozen), basal_first, ep_omit, and two disagreement scores: MI (mutual information of the RV probability, sum over the slice x pixel area x thickness) and STD (sum of the across-member standard deviation of the RV probability, same scaling).
+Primary: ep_omit - {conf_ne, ue, MI, STD, R_logit}, RV EF error k = 3, G2-G5 (20 comparisons, cluster bootstrap 2000, seed 76, Holm over 20). Secondary: k = 1; omitted-slice hit rate (rows with a kept slice where reference RV > 0 and ensemble-predicted RV = 0; share whose 3 picks include one); ensemble vs single-member error (mean of members from E59/E61) for ep_omit.
+Criterion: "advantage holds with ensemble uncertainty" if ep_omit is better (CI below 0) than MI and STD in >= 3 of 4 groups; otherwise "ensemble disagreement closes the gap" in the named groups.
+Expectation: MI/STD pick omitted slices more often than single-model softmax orders (> 0%, roughly 10-30%) but less than ep_omit; ep_omit better than MI and STD in 4/4 groups, with smaller margins than against conf_ne.
+
+## E77 2026-12-14 -- adaptive stopping (Discussion "when review makes the EF worse", direction 2: show the reader the EF after each correction). Registered BEFORE any number; simulation on the E59 rows (G1-G5, 7030 rows), orders unchanged.
+Sequential review along an order (ep_omit; also basal_first and R_logit), k_min = 1, k_max = 8. After each corrected slice the reader sees the new predicted RV EF (deployment-visible). Rule S(tau): stop after slice j if that correction changed the EF by < tau points; tau in {0.5, 1, 2} (all reported).
+Outcomes per group and mean over groups: mean RV EF error at stop, mean number of slices reviewed, share of rows whose error rises by > 1 point vs no review; compared with fixed k (k = 1..8 curve of the same order).
+Criterion: S(tau) is "useful" if, for some tau, its mean error is lower than fixed k = round(mean slices of S(tau)) in >= 4 of 5 groups (cluster bootstrap CI below 0); otherwise "no gain over a fixed budget".
+Expectation: modest gain (slices concentrated on patients with large errors), mainly for tau = 1; harm share not reduced (the EF shift does not reveal the sign of the remaining error).
+
+## Outcome 2026-12-14 -- E76 ensemble uncertainty (scripts/e76_build.py, e76.py -> qc/e76.txt, e76_rows.csv, e76_disagree.pkl; 1336 rows: G2 320, G3 720 (two orientations), G4 136, G5 160)
+Mean RV EF error k = 3 on the ensemble (mean of G2-G5): none 5.99; conf_ne 4.78, ue 4.38, R_logit 4.47, MI 3.94, STD 3.98, basal_first 3.47, ep_omit 3.10. k = 1: ep_omit 5.13, ue 5.32, STD 5.45, MI 5.47, R_logit 5.53, basal_first 5.57, conf_ne 5.73.
+Primary: ep_omit - MI: G2 -0.86 [-1.56,+0.02], G3 -1.46 [-1.98,-0.92], G4 -0.86 [-1.66,-0.11], G5 -0.19 [-0.70,+0.24]; ep_omit - STD: -0.82 [-1.52,+0.09], -1.51, -0.89 [-1.72,-0.14], -0.33 [-0.81,+0.15]. Better in 2/4 groups for both -> criterion NOT met: "ensemble disagreement closes the gap in G2 (borderline) and G5". After Holm over 20, ep_omit vs MI/STD significant only in G3; vs conf_ne and R_logit significant in 4/4; vs ue 3/4 (G5 p 0.12).
+Omitted slices (484 of 1336 ensemble rows): share of rows whose 3 picks include one: conf_ne 0%, R_logit 0%, ue 18%, STD 28%, MI 34%, basal_first 59%, ep_omit 62%. Expectation (MI/STD 10-30%, below ep_omit) -> right (MI slightly above 30%).
+Ensembling itself barely changes ep_omit (members -> ensemble: 3.38 -> 3.39, 3.39 -> 3.33, 3.20 -> 3.05, 2.68 -> 2.61). Descriptively, single-model ep_omit (mean 3.16) is below ensemble MI (3.94), but the predictions differ, so this is not a paired comparison.
+vs basal_first on the ensemble: tied in all four groups at k = 3 (G2 -0.68 [-1.43,+0.04]); k = 1 better only in G3.
+Reading: with a three-run ensemble, disagreement does flag about a third of omitted slices and is a much stronger baseline than single-model softmax; the paper must not claim that uncertainty in general misses omissions, only single-model softmax. EF-Omit needs one model; MI/STD need three training runs.
+
+## Outcome 2026-12-14 -- E77 adaptive stopping (scripts/e77.py -> qc/e77.txt, e77_rows.csv; 7030 rows, fixed k = 3 reproduces E59 exactly)
+ep_omit, mean over groups: fixed k = 1..8 4.62 / 3.67 / 3.13 / 2.71 / 2.36 / 2.17 / 1.91 / 1.70.
+S(0.5): error 3.15 with 2.71 slices on average (vs fixed k = 3: 3.13 with 3); better in 0/5 (all tied). S(1): 3.43 with 2.16 slices vs fixed k = 2 3.67; better in 2/5 (G2 -0.47, G3 -0.41), tied in 3. S(2): 3.75 with 1.72 slices vs k = 2 3.67; 0/5, G5 worse.
+Criterion ("useful" if better than the fixed budget in >= 4/5 groups for some tau) -> NOT met for ep_omit; "no gain over a fixed budget" in error.
+Harm (error raised by > 1 point vs no review), mean over groups: S(0.5) 9.0% vs fixed k = 3 14.0% at the same mean error with 10% fewer slices; S(1) 9.2% vs k = 2 14.9%. Expectation "harm not reduced" -> wrong: stopping removes a third of the harmful reviews (descriptive, not a registered endpoint; slices differ slightly).
+Note: basal_first S(2) and R_logit S(2) "better in 4/5 and 5/5" compare with fixed k = 1 because the mean (1.36, 1.50) rounds down, i.e. they use more slices than the comparator -> artefact of the rounding rule, not a gain.
+Reading: for the paper at most one Discussion sentence: "showing the EF after each correction and stopping when it moves by < 0.5 points kept the error (3.15 vs 3.13) with 10% fewer slices and reduced harmful reviews from 14% to 9%; it did not lower the error at a matched budget."
