@@ -78,7 +78,7 @@ for L, name, sub, col in rules:
     P(f"{L} {name}: pool {len(sub)}, median {col} {med:.2f} -> {r['mode']} {r.patient} ({col} {r[col]:.2f}); none {r.none_EF:.2f}, basal_first {r.basal_first_k3_EF:.2f}, R_logit {r.R_logit_k3_EF:.2f}, ep_omit {r.ep_omit_k3_EF:.2f}")
 
 LAYOUTS = {"ieee": dict(FIGSIZE=(7.16, 2.8), NR=2, NC=2, HS=0.5, TOP=0.91, BOT=0.12, F=1.0, LEGNCOL=4),
-           "arxiv": dict(FIGSIZE=(6.5, 7.6), NR=4, NC=1, HS=0.45, TOP=0.95, BOT=0.075, F=1.3, LEGNCOL=2)}
+           "arxiv": dict(FIGSIZE=(6.5, 8.6), NR=4, NC=1, HS=0.42, TOP=0.955, BOT=0.075, F=1.55, LEGNCOL=2)}
 for LAY, cfgL in LAYOUTS.items():
     globals().update(cfgL)
     fig = plt.figure(figsize=FIGSIZE)
@@ -108,7 +108,7 @@ for LAY, cfgL in LAYOUTS.items():
         gr, pr = (g[zz][crop] == 1).astype(float), (pred[zz][crop] == 1).astype(float)
         if gr.any(): ax.contour(gr, [0.5], colors=["#ffd400"], linewidths=1.0)
         if pr.any(): ax.contour(pr, [0.5], colors=["#ff3b8d"], linewidths=1.0, linestyles="--")
-        ax.set_xticks([]); ax.set_yticks([]); ax.set_title(f"{ph0} slice {z0 + 1}", fontsize=7*F, pad=1.5)
+        ax.set_xticks([]); ax.set_yticks([]); ax.set_title(f"{ph0}, slice {int(a['dist'][it0]) + 1}", fontsize=7*F, pad=1.5)
         ax.text(0.0, 1.17, f"{L}. " + {"Main error away from the base": "Mid/apical error"}.get(name, name), transform=ax.transAxes, fontsize=8*F, fontweight="bold", ha="left", va="bottom")
         ax = fig.add_subplot(inner[0, 1])
         pa = Pd["ED"]["pa"]; Z = len(pa); first = pa[: Z // 2].sum() >= pa[Z - Z // 2:].sum()
@@ -121,18 +121,21 @@ for LAY, cfgL in LAYOUTS.items():
         ax.bar([pos[it] for it in items], gv, width=0.75, color=["#e8508f" if it in a["om"] else "#b8b6ad" for it in items], zorder=2)
         ax.axhline(0, color="#7a786f", lw=0.5)
         rows_ = RULES + ([("ue", "$u_s$ alone", "#b07cc6", "s")] if L == "B" else [])
-        span = ymax - ymin; step = 0.2 * span
+        span = ymax - ymin; step = 0.2 * span; y0 = ymin - span * 0.34
+        ynum = ymin - span * 0.14
+        for it in items: ax.text(pos[it], ynum, f"{int(a['dist'][it]) + 1}", fontsize=5.6*F, ha="center", va="center", color="#5f5e58")
+        ax.vlines([pos[it] for it in items], y0 - step * (len(rows_) - 1) - step * 0.3, ynum - span * 0.06, color="#e4e3de", lw=0.5, zorder=0)
         for k_, (k, lab_, colr, mk) in enumerate(rows_):
-            yv = ymin - span * 0.2 - step * k_
+            yv = y0 - step * k_
             ax.scatter([pos[it] for it in pick3[k]], [yv] * 3, s=12*F*F, marker=mk, color=colr, edgecolor="white", linewidth=0.4, zorder=4)
             ax.text(x + 0.1, yv, f"{lab_}", fontsize=6.5*F, va="center", ha="left")
             ax.text(x + 8.6, yv, f"{err[k]:.1f}", fontsize=7*F, va="center", ha="right", fontweight="bold" if k == "ep_omit" else "normal")
-        ax.text(x + 8.6, ymin - span * 0.2 + step * 0.95, "after $k$=3", fontsize=6.3*F, va="center", ha="right", color="#5f5e58")
+        ax.text(x + 8.6, y0 + step * 0.95, "after $k$=3", fontsize=6.3*F, va="center", ha="right", color="#5f5e58")
         ax.text(x + 8.6, ymax, f"before: {err0:.1f}", fontsize=7*F, va="top", ha="right")
         nED = len(Pd["ED"]["pa"])
         ax.text((nED - 1) / 2, ymax * 1.04, "ED (base$\\rightarrow$apex)", ha="center", va="bottom", fontsize=6.5*F)
         ax.text(nED + 0.8 + (len(Pd["ES"]["pa"]) - 1) / 2, ymax * 1.04, f"ES (weight $\\times${a['wr']:.1f})", ha="center", va="bottom", fontsize=6.5*F)
-        ax.set_xlim(-0.8, x + 8.8); ax.set_ylim(ymin - span * 0.2 - step * (len(rows_) - 0.4), ymax * 1.28 + 0.02)
+        ax.set_xlim(-0.8, x + 8.8); ax.set_ylim(y0 - step * (len(rows_) - 0.6), ymax * 1.28 + 0.02)
         ax.set_xticks([]); ax.tick_params(axis="y", labelsize=6.5*F, length=1.5, pad=1)
         yt = [0, round(ymax, 1)] + ([round(ymin, 1)] if ymin < -0.2 * ymax else [])
         ax.set_yticks(sorted(set(yt)))
