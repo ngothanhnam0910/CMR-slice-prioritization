@@ -8,11 +8,11 @@ No images, labels, predictions or model weights are included. All three datasets
 
 | Folder | Content |
 |---|---|
-| `scripts/` | Data conversion, the review score and baselines (`review_budget24.py`, `review_budget7.py`, `sander_e47.py`), evaluation and statistics (`e52_summary.py` ... `e81.py`), figures (`fig_pipeline.py`, `fig_cases_e75.py`, `plot_embc_budget.py`), and the two drivers `run_e69.sh` (training on the official splits) and `run_e69_eval.sh` (evaluation). |
+| `scripts/` | Data conversion, the review score and baselines (`review_budget24.py`, `review_budget7.py`, `sander_e47.py`), evaluation and statistics (`e52_summary.py` ... `e82.py`), figures (`fig_pipeline.py`, `fig_cases_e75.py`, `plot_embc_budget.py`), and the two drivers `run_e69.sh` (training on the official splits) and `run_e69_eval.sh` (evaluation). |
 | `scripts/inference_as_run/` | The inference scripts used for the ACDC-trained models, kept as they were run (reference only; see *Predictions*). |
 | `segeval/` | Dice / HD95 (`metrics.py`) and image IO, used by `e62.py`. |
 | `nnunet_extensions/` | nnU-Net v1 trainer classes (250 epochs, per-slice Dice loss, repeat runs), the 0.75 mm 2D planner, and the MedNeXt trainer and 1 mm planner. |
-| `docs/PREREGISTRATION_LOG.md` | Registration (before running) and outcome of every experiment E18-E81, including criteria that were missed. |
+| `docs/PREREGISTRATION_LOG.md` | Registration (before running) and outcome of every experiment E18-E82, including criteria that were missed. |
 | `configure.py`, `paths.example.cfg` | Set the paths of your machine (below). |
 | `env.sh` | nnU-Net v1 environment variables. |
 | `requirements.txt` | Package versions used for all results. |
@@ -111,6 +111,7 @@ python scripts/e48_ruckli_dev.py; python scripts/e48_sander_dev.py   # tuning of
 | Fixed ES:ED ratio sweep vs patient-specific derivative (Appendix) | `e78.py` | `e78.txt`, `e78_rows.csv` |
 | Omitted slices on G1 (E79) and argmax vs 0.5 threshold in Eq. 1 (E80) | `e79_80.py` | `e79_80.txt`, `e79_80_rows.csv` |
 | Relative gain by budget and large-error thresholds (E81, Appendix) | `e81.py` (reads `fig_budget_rows.csv`) | `e81.txt` |
+| Calibration of the RV softmax and agreement of u_s with the misclassified area (Method) | `e82.py` | `e82.txt`, `e82_slices.csv` |
 | Fig. 1, pipeline | `fig_pipeline.py` | `fig_pipeline.pdf` in the given output folder |
 | LV EF | `e59.py` with `RB24_CLS=3` (E60) | `e59.txt` |
 
