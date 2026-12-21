@@ -949,7 +949,7 @@ E80: predicted RV pixels with p_RV <= 0.5: 0.10-0.20% per group (0.67-1.18% of t
 No criterion beyond the descriptive statements; both are reported in full.
 
 ## Outcome 2026-12-19 -- E81 (scripts/e81.py -> qc/e81.txt; 7030 rows)
-(a) ep_omit reduction / best uncertainty-based order reduction (mean over groups): k = 1 1.66 [1.42,2.01] (R_logit), 2 1.61, 3 1.46 [1.36,1.59], 4 1.42, 5 1.41, 6 1.34, 8 1.24 [1.19,1.30] (S_max). Per group, largest at k = 1 in G1-G4 (1.48, 1.58, 1.86, 2.06), not in G5 (1.19 at k = 1, 1.37 at k = 3). Versus basal-first: 1.95, 1.40, 1.14, 1.15, 1.04, 1.08, 1.07. Absolute margin vs best uncertainty order 0.49 (k = 1) rising to 1.01 (k = 5), 0.81 (k = 8).
+(a) ep_omit reduction / best uncertainty-based order reduction (mean over groups): k = 1 1.66 [1.42,2.01] (R_logit), 2 1.61, 3 1.46 [1.36,1.59], 4 1.42, 5 1.41, 6 1.34, 8 1.24 [1.19,1.30] (S_max). Per group, largest at k = 1 in G1, G2, G4 (1.48, 1.58, 2.06) and at k = 2 in G3 (1.87 vs 1.86 at k = 1) and G5 (1.61 vs 1.19 at k = 1), i.e. at one or two slices in every group (corrected 2026-12-21: the first reading, from k = 1, 3, 8 only, said k = 1 in G1-G4). Versus basal-first: 1.95, 1.40, 1.14, 1.15, 1.04, 1.08, 1.07. Absolute margin vs best uncertainty order 0.49 (k = 1) rising to 1.01 (k = 5), 0.81 (k = 8).
 Reading: relative to the error removed, the advantage is largest at small budgets (both against uncertainty-based orders and basal-first); the absolute margin over uncertainty-based orders grows up to k = 5 because more error is removed.
 (b) share above threshold at k = 3, ep_omit vs best other non-reference order: > 3 points 33.7% vs 38.7% (basal-first), > 5 16.9% vs 20.4%, > 8 7.8% vs 9.1%, > 10 5.1% vs 6.1%; ep_omit lowest at every threshold.
 
